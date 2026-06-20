@@ -1,0 +1,115 @@
+using System;
+using UnityEngine;
+using System.Collections.Generic;
+using Unity.VisualScripting;
+public class MAPCREATOR : MonoBehaviour
+{
+    //obj ref
+    [SerializeField]
+    private GameObject tileobj;
+    [SerializeField]
+    public List<RoomSO> sizeCategories;
+
+    //script ref
+    private GridFollower gridFollower;
+
+    public int sqrSize = 50;
+    public int toPlace = 15;
+    public List<Vector2Int> occupancies;
+
+    //color play
+    [SerializeField] private Color tileColor = new Color();
+    [SerializeField] private Color tileColorTwo = new Color();
+
+
+
+
+    private float posX;
+    private float posY;
+    private float startposY;
+
+    //debuggin
+
+
+    //private int tries = 0;
+
+    private void Awake()
+    {
+        int sqrArea = sqrSize * sqrSize;
+
+        gridFollower = GetComponent<GridFollower>();
+        startposY = tileobj.transform.position.y;
+        posX = tileobj.transform.position.x;
+        posY = tileobj.transform.position.y;
+        Vector3 posTile = new Vector3(posX, posY, 1);
+        for (int i = 0; i < sqrSize; i++)
+        {
+            for (int j = 0; j < sqrSize; j++)
+            {
+                posTile.x = j + 0.5f;
+                posTile.y = i + 0.5f;
+                GameObject newTile = Instantiate(tileobj, posTile, Quaternion.identity);
+                SpriteRenderer tile_sprite = newTile.GetComponentInChildren<SpriteRenderer>();
+                if ((j + i) % 2 == 0)
+                {
+                    tile_sprite.color = tileColor;
+                }
+                else { tile_sprite.color = tileColorTwo; }
+            }
+        }
+        gridFollower.initilizeArray(sqrSize, sqrSize);
+        int attempt = 0;
+        while (toPlace > 0)
+        {
+            attempt++;
+            RoomSO randomCategory = sizeCategories[UnityEngine.Random.Range(0, sizeCategories.Count)];
+            GameObject randomPrefab = randomCategory.GetRandomPrefab();
+            RoomData roomData = randomPrefab.GetComponent<RoomData>();
+            occupancies = roomData.occupancies;
+
+            if (gridFollower.openList.Count > 0)
+            {
+                bool fits = true;
+                Vector2Int choosenPos = gridFollower.openList[UnityEngine.Random.Range(0, gridFollower.openList.Count)];
+                Vector3 posObj = new Vector3(choosenPos.x, choosenPos.y);
+                foreach (Vector2Int occupancy in occupancies)
+                {
+
+                    Debug.Log($"checking for {choosenPos.x + occupancy.x} and {choosenPos.y + occupancy.y}");
+                    if ((int)posObj.x + occupancy.x >= sqrSize || (int)posObj.y + occupancy.y >= sqrSize)
+                    {
+                        fits = false;
+                        break;
+                    }
+                    fits = !gridFollower.IsOccupied((int)posObj.x + occupancy.x, (int)posObj.y + occupancy.y);
+                    if (fits == false)
+                    {
+                        break;
+                    }
+                    //Debug.Log(fits);
+                }
+                if (fits)
+                {
+                    //Debug.Log($"placing a room at {posObj} where it is {gridFollower.IsOccupied((int)posObj.x, (int)posObj.y)}");
+                    Instantiate(randomPrefab, posObj, Quaternion.identity);
+                    toPlace--;
+                    foreach (Vector2Int occupancy in occupancies)
+                    {
+                        gridFollower.SetOccupied((int)posObj.x + occupancy.x, (int)posObj.y + occupancy.y, true);
+                        Debug.Log($"{(int)posObj.x + occupancy.x} x {(int)posObj.y + occupancy.y} is set occupied");
+                        Debug.Log(gridFollower.IsOccupied((int)posObj.x + occupancy.x, (int)posObj.y + occupancy.y));
+                    }
+
+                    //Debug.Log($"x:{posObj.x} y:{posObj.y}");
+                    attempt = 0;
+                }
+
+            }
+            if (attempt >= 25)
+            {
+                Debug.Log("Attempt 25 reached!"); break;
+            }
+
+        }
+    }
+}

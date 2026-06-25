@@ -10,12 +10,17 @@ public class MAPCREATOR : MonoBehaviour
     [SerializeField]
     public List<RoomSO> sizeCategories;
 
+    private GameObject dungeonHolder;
+
     //script ref
     private GridFollower gridFollower;
 
     public int sqrSize = 50;
     public int toPlace = 15;
     public List<Vector2Int> occupancies;
+
+    //control numbers
+    private bool dungeon_exists = false;
 
     //color play
     [SerializeField] private Color tileColor = new Color();
@@ -28,7 +33,7 @@ public class MAPCREATOR : MonoBehaviour
     private float posY;
     private float startposY;
 
-    //debuggin
+
 
 
     //private int tries = 0;
@@ -36,7 +41,7 @@ public class MAPCREATOR : MonoBehaviour
     private void Awake()
     {
         int sqrArea = sqrSize * sqrSize;
-
+        GameObject TileHolder = new GameObject("TileHolder");
         gridFollower = GetComponent<GridFollower>();
         startposY = tileobj.transform.position.y;
         posX = tileobj.transform.position.x;
@@ -49,6 +54,7 @@ public class MAPCREATOR : MonoBehaviour
                 posTile.x = j + 0.5f;
                 posTile.y = i + 0.5f;
                 GameObject newTile = Instantiate(tileobj, posTile, Quaternion.identity);
+                newTile.transform.SetParent(TileHolder.transform);
                 SpriteRenderer tile_sprite = newTile.GetComponentInChildren<SpriteRenderer>();
                 if ((j + i) % 2 == 0)
                 {
@@ -58,58 +64,80 @@ public class MAPCREATOR : MonoBehaviour
             }
         }
         gridFollower.initilizeArray(sqrSize, sqrSize);
-        int attempt = 0;
-        while (toPlace > 0)
+
+    }
+
+    public void CreateDungeon()
+    {
+        if (!dungeon_exists)
         {
-            attempt++;
-            RoomSO randomCategory = sizeCategories[UnityEngine.Random.Range(0, sizeCategories.Count)];
-            GameObject randomPrefab = randomCategory.GetRandomPrefab();
-            RoomData roomData = randomPrefab.GetComponent<RoomData>();
-            occupancies = roomData.occupancies;
-
-            if (gridFollower.openList.Count > 0)
+            dungeonHolder = new GameObject("DungeonHolder");
+            int attempt = 0;
+            while (toPlace > 0)
             {
-                bool fits = true;
-                Vector2Int choosenPos = gridFollower.openList[UnityEngine.Random.Range(0, gridFollower.openList.Count)];
-                Vector3 posObj = new Vector3(choosenPos.x, choosenPos.y);
-                foreach (Vector2Int occupancy in occupancies)
-                {
+                attempt++;
+                RoomSO randomCategory = sizeCategories[UnityEngine.Random.Range(0, sizeCategories.Count)];
+                GameObject randomPrefab = randomCategory.GetRandomPrefab();
+                RoomData roomData = randomPrefab.GetComponent<RoomData>();
+                occupancies = roomData.occupancies;
 
-                    Debug.Log($"checking for {choosenPos.x + occupancy.x} and {choosenPos.y + occupancy.y}");
-                    if ((int)posObj.x + occupancy.x >= sqrSize || (int)posObj.y + occupancy.y >= sqrSize)
-                    {
-                        fits = false;
-                        break;
-                    }
-                    fits = !gridFollower.IsOccupied((int)posObj.x + occupancy.x, (int)posObj.y + occupancy.y);
-                    if (fits == false)
-                    {
-                        break;
-                    }
-                    //Debug.Log(fits);
-                }
-                if (fits)
+                if (gridFollower.openList.Count > 0)
                 {
-                    //Debug.Log($"placing a room at {posObj} where it is {gridFollower.IsOccupied((int)posObj.x, (int)posObj.y)}");
-                    Instantiate(randomPrefab, posObj, Quaternion.identity);
-                    toPlace--;
+                    bool fits = true;
+                    Vector2Int choosenPos = gridFollower.openList[UnityEngine.Random.Range(0, gridFollower.openList.Count)];
+                    Vector3 posObj = new Vector3(choosenPos.x, choosenPos.y);
                     foreach (Vector2Int occupancy in occupancies)
                     {
-                        gridFollower.SetOccupied((int)posObj.x + occupancy.x, (int)posObj.y + occupancy.y, true);
-                        Debug.Log($"{(int)posObj.x + occupancy.x} x {(int)posObj.y + occupancy.y} is set occupied");
-                        Debug.Log(gridFollower.IsOccupied((int)posObj.x + occupancy.x, (int)posObj.y + occupancy.y));
+
+                        Debug.Log($"checking for {choosenPos.x + occupancy.x} and {choosenPos.y + occupancy.y}");
+                        if ((int)posObj.x + occupancy.x >= sqrSize || (int)posObj.y + occupancy.y >= sqrSize)
+                        {
+                            fits = false;
+                            break;
+                        }
+                        fits = !gridFollower.IsOccupied((int)posObj.x + occupancy.x, (int)posObj.y + occupancy.y);
+                        if (fits == false)
+                        {
+                            break;
+                        }
+                        //Debug.Log(fits);
+                    }
+                    if (fits)
+                    {
+
+                        //Debug.Log($"placing a room at {posObj} where it is {gridFollower.IsOccupied((int)posObj.x, (int)posObj.y)}");
+                        GameObject roomObject = Instantiate(randomPrefab, posObj, Quaternion.identity);
+                        roomObject.transform.SetParent(dungeonHolder.transform);
+                        toPlace--;
+                        foreach (Vector2Int occupancy in occupancies)
+                        {
+                            gridFollower.SetOccupied((int)posObj.x + occupancy.x, (int)posObj.y + occupancy.y, true);
+                            Debug.Log($"{(int)posObj.x + occupancy.x} x {(int)posObj.y + occupancy.y} is set occupied");
+                            Debug.Log(gridFollower.IsOccupied((int)posObj.x + occupancy.x, (int)posObj.y + occupancy.y));
+                        }
+
+                        //Debug.Log($"x:{posObj.x} y:{posObj.y}");
+                        attempt = 0;
                     }
 
-                    //Debug.Log($"x:{posObj.x} y:{posObj.y}");
-                    attempt = 0;
+                }
+                if (attempt >= 25)
+                {
+                    Debug.Log("Attempt 25 reached!"); break;
                 }
 
             }
-            if (attempt >= 25)
-            {
-                Debug.Log("Attempt 25 reached!"); break;
-            }
 
+            dungeon_exists = true;
         }
+    }
+
+    public void ClearDungeon()
+    {
+        Destroy(dungeonHolder);
+        gridFollower.initilizeArray(sqrSize, sqrSize);
+        dungeon_exists = false;
+        toPlace = 250;
+        CreateDungeon();
     }
 }

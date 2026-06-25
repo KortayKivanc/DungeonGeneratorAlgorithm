@@ -20,8 +20,26 @@ public class GridFollower : MonoBehaviour
             }
         }
 
-        //add a way for open list to be structured so goes by 0,0 0,1 0,2 0,3 etc
     }
+    // public void ResetLists(int width, int height)
+    // {
+    //     for (int i = 0; i < width; i++)
+    //     {
+    //         for (int j = 0; j < height; j++)
+    //         {
+    //             if(closedList.Exists(Vector2Int(width, height)))
+    //             {
+    //                 closedList.RemoveAll(Vector2Int);
+    //             }
+    //             openList.Add(new Vector2Int(i, j));
+    //             occupied[i, j] = false;
+    //         }
+    //     }
+    // }
+
+
+
+
     public bool IsOccupied(int x, int y)
     {
 

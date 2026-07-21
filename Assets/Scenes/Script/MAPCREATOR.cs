@@ -14,10 +14,15 @@ public class MAPCREATOR : MonoBehaviour
 
     // script ref
     private GridFollower gridFollower;
+    private DoorHandler doorHandler;
 
+
+    // ----------------- basic settings ----------
     public int sqrSize = 50;
     public int toPlace = 150;
     public List<Vector2Int> occupancies;
+    public RoomData roomData;
+    public int attempt = 150;
 
     // control numbers
     private bool dungeon_exists = false;
@@ -39,6 +44,7 @@ public class MAPCREATOR : MonoBehaviour
         int sqrArea = sqrSize * sqrSize;
         GameObject TileHolder = new GameObject("TileHolder");
         gridFollower = GetComponent<GridFollower>();
+        doorHandler = GetComponent<DoorHandler>();
         startposY = tileobj.transform.position.y;
         posX = tileobj.transform.position.x;
         posY = tileobj.transform.position.y;
@@ -73,23 +79,30 @@ public class MAPCREATOR : MonoBehaviour
         {
             dungeonHolder = new GameObject("DungeonHolder");
             int attempt = 0;
-            // Vector2Int choosenPos = new Vector2Int(sqrSize / 2, sqrSize /
-            // 10);
+            bool first_room_placed_down = false;
+            Vector2Int choosenPos = new Vector2Int(sqrSize / 2, sqrSize / 10);
             while (toPlace > 0)
             {
                 attempt++;
                 RoomSO randomCategory = sizeCategories[UnityEngine.Random.Range(
                   0, sizeCategories.Count)];
                 GameObject randomPrefab = randomCategory.GetRandomPrefab();
-                RoomData roomData = randomPrefab.GetComponent<RoomData>();
+                roomData = randomPrefab.GetComponent<RoomData>();
                 occupancies = roomData.occupancies;
 
                 if (gridFollower.openList.Count > 0)
                 {
                     bool fits = true;
-                    Vector2Int choosenPos =
-                      gridFollower.openList[UnityEngine.Random.Range(
-                        0, gridFollower.openList.Count)];
+                    if (first_room_placed_down)
+                    {
+                        choosenPos =
+                          gridFollower.openList[UnityEngine.Random.Range(
+                            0, gridFollower.openList.Count)];
+                    }
+                    else
+                    {
+                        first_room_placed_down = true;
+                    }
 
                     Vector3 posObj = new Vector3(choosenPos.x, choosenPos.y);
                     fits = CheckCollision(choosenPos, posObj);
@@ -104,7 +117,7 @@ public class MAPCREATOR : MonoBehaviour
                 }
                 if (attempt >= 125)
                 {
-                    Debug.Log("Attempt 25 reached!");
+                    Debug.Log($"Attempt {attempt} reached!");
                     break;
                 }
             }
@@ -124,10 +137,13 @@ public class MAPCREATOR : MonoBehaviour
         {
             gridFollower.SetOccupied(
               (int)posObj.x + occupancy.x, (int)posObj.y + occupancy.y, true);
-            // Debug.Log($"{(int)posObj.x + occupancy.x} x {(int)posObj.y +
-            // occupancy.y} is set occupied");
-            // Debug.Log(gridFollower.IsOccupied((int)posObj.x + occupancy.x,
-            // (int)posObj.y + occupancy.y));
+
+        }
+        foreach (doorPosStruct door in roomData.doorPos)
+        {
+            Vector2Int door_map_pos = new Vector2Int(door.posOfDoor.x + (int)posObj.x, door.posOfDoor.y + (int)posObj.y);
+            doorHandler.GetDoorIntoList(door_map_pos, door.doorDirection);
+            Debug.Log(door_map_pos);
         }
         // Debug.Log($"x:{posObj.x} y:{posObj.y}");
     }

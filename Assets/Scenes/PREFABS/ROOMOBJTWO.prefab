@@ -48,7 +48,13 @@ MonoBehaviour:
   occupancies:
   - {x: 0, y: 0}
   - {x: 1, y: 0}
-  doorPos: []
+  doorPos:
+  - posOfDoor: {x: 0, y: 0}
+    doorDirection: 1
+  - posOfDoor: {x: 1, y: 0}
+    doorDirection: 0
+  - posOfDoor: {x: 1, y: 0}
+    doorDirection: 3
 --- !u!1 &7944592165927766483
 GameObject:
   m_ObjectHideFlags: 0

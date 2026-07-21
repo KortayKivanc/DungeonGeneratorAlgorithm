@@ -47,7 +47,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomData
   occupancies:
   - {x: 0, y: 0}
-  doorPos: []
+  doorPos:
+  - posOfDoor: {x: 0, y: 0}
+    doorDirection: 0
+  - posOfDoor: {x: 0, y: 0}
+    doorDirection: 2
 --- !u!1 &3965743114599721499
 GameObject:
   m_ObjectHideFlags: 0

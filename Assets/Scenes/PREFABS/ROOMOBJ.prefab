@@ -52,6 +52,10 @@ MonoBehaviour:
     doorDirection: 0
   - posOfDoor: {x: 0, y: 0}
     doorDirection: 2
+  - posOfDoor: {x: 0, y: 0}
+    doorDirection: 1
+  - posOfDoor: {x: 0, y: 0}
+    doorDirection: 3
 --- !u!1 &3965743114599721499
 GameObject:
   m_ObjectHideFlags: 0

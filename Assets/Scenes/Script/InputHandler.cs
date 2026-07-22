@@ -17,11 +17,11 @@ public class InputHandler : MonoBehaviour
     }
     void Update()
     {
-        if (F_Key.IsPressed())
+        if (F_Key.WasPressedThisFrame())
         {
             mapCreator.CreateDungeon();
         }
-        if (R_Key.IsPressed())
+        if (R_Key.WasPressedThisFrame())
         {
             mapCreator.ClearDungeon();
         }

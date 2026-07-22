@@ -312,6 +312,7 @@ GameObject:
   - component: {fileID: 986131980}
   - component: {fileID: 986131979}
   - component: {fileID: 986131981}
+  - component: {fileID: 986131982}
   m_Layer: 0
   m_Name: MAPOBJ
   m_TagString: Untagged
@@ -336,9 +337,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 914c1e25e0c08a64f80b024e4850f128, type: 2}
   - {fileID: 11400000, guid: 77225f6aaeedff241a416f6e89655753, type: 2}
   - {fileID: 11400000, guid: 4af6ce38b0f0bcc43959ec165d22862b, type: 2}
+  - {fileID: 11400000, guid: 4acd4d280d6dfa34fbd3957ab0790254, type: 2}
   sqrSize: 50
   toPlace: 1500
   occupancies: []
+  roomData: {fileID: 0}
+  attempt: 150
   tileColor: {r: 0.4046711, g: 0.39520293, b: 0.7830189, a: 1}
   tileColorTwo: {r: 0.7830189, g: 0.5224963, b: 0.49123356, a: 1}
 --- !u!4 &986131980
@@ -370,6 +374,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridFollower
   openList: []
+--- !u!114 &986131982
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 986131978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 321086306f365d84f88f1de39ec76b80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorHandler
 --- !u!1 &1256128105
 GameObject:
   m_ObjectHideFlags: 0

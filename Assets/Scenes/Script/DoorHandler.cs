@@ -3,7 +3,8 @@ using UnityEngine;
 
 public class DoorHandler : MonoBehaviour
 {
-    public List<DoorConnection> doorConnections;
+    private int indexOfDoor;
+    public List<DoorConnection> OpenDoorConnections;
     public struct DoorConnection
     {
         public Vector2Int posOfDoor;
@@ -18,19 +19,29 @@ public class DoorHandler : MonoBehaviour
     }
 
     //add so it has a list of open slots and maybe closed slots too
-    //add a way to pull info
 
     private void Awake()
     {
-        doorConnections = new List<DoorConnection>();
+        OpenDoorConnections = new List<DoorConnection>();
+    }
+
+    public DoorConnection GetRandomDoor()
+    {
+
+        return OpenDoorConnections[Random.Range(0, OpenDoorConnections.Count)];
     }
 
     public void GetDoorIntoList(Vector2Int posOfDoor, doorDirEnum doorDir)
     {
         Vector2Int posOfNextDoor = posOfDoor + ReturnPosOfNextDoor(doorDir);
 
-        doorConnections.Add(new DoorConnection(posOfDoor, posOfNextDoor, doorDir));
+        OpenDoorConnections.Add(new DoorConnection(posOfDoor, posOfNextDoor, doorDir));
 
+    }
+
+    public void RemoveDoorFromTheList(DoorConnection door)
+    {
+        OpenDoorConnections.Remove(door);
     }
 
     public Vector2Int ReturnPosOfNextDoor(doorDirEnum doorDir)

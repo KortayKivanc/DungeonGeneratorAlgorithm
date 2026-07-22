@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 17edb7c99487c5e43be2495cffa35262, type: 3}
   m_Name: ROOMFIVE
   m_EditorClassIdentifier: Assembly-CSharp::RoomSO
-  dimensions: {x: 0, y: 0}
+  dimensions: {x: 5, y: 5}
   prefabs:
   - {fileID: 2248068891626312588, guid: d14964cc1658e46489d7cfa41da9260b, type: 3}

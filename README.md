@@ -17,3 +17,6 @@ What it does is,
 5- Calculates the placement position.
 6- Tries to place the room and checks if it fits in the area.
 7- Repeats until either it runs out of pre-set attempt limit or places as many rooms as we decided in the settings.
+
+![Generated dungeon](img/ssone.png)
+![Generated dungeon](img/sstwo.png)

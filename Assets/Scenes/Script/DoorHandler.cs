@@ -44,6 +44,11 @@ public class DoorHandler : MonoBehaviour
         OpenDoorConnections.Remove(door);
     }
 
+    public void TryRemoveDoorWithPos(Vector2Int temp_pos)
+    {
+        OpenDoorConnections.RemoveAll(x => x.posOfDoor == temp_pos);
+    }
+
     public Vector2Int ReturnPosOfNextDoor(doorDirEnum doorDir)
     {
         Vector2Int temp = new Vector2Int(0, 0);

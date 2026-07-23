@@ -82,7 +82,7 @@ public class MAPCREATOR : MonoBehaviour
             dungeonHolder = new GameObject("DungeonHolder");
             int attempt = 0;
             bool first_room_placed_down = false;
-            Vector2Int choosenPos = new Vector2Int(sqrSize / 2, sqrSize / 10);
+            Vector2Int choosenPos = new Vector2Int(sqrSize / 2, sqrSize / 2);
             while (toPlace > 0)
             {
                 attempt++;
@@ -114,7 +114,9 @@ public class MAPCREATOR : MonoBehaviour
                         PlaceRoom(randomPrefab, posObj);
                         if (first_room_placed_down)
                         {
+                            TryCloseDoor(new Vector2Int((int)posObj.x, (int)posObj.y));
                             doorHandler.RemoveDoorFromTheList(doorConnection);
+                            attempt = 0;
                         }
                         else
                         {
@@ -137,6 +139,10 @@ public class MAPCREATOR : MonoBehaviour
         }
     }
 
+    public void TryCloseDoor(Vector2Int temp_door_pos)
+    {
+        doorHandler.TryRemoveDoorWithPos(temp_door_pos);
+    }
     public doorDirEnum GetDoorDirEnum(doorDirEnum temp_doorConnection)
     {
         if (temp_doorConnection == doorDirEnum.E)
@@ -207,7 +213,6 @@ public class MAPCREATOR : MonoBehaviour
         bool fits = true;
         foreach (Vector2Int occupancy in occupancies)
         {
-
             // Debug.Log($"checking for {choosenPos.x + occupancy.x} and
             // {choosenPos.y + occupancy.y}");
             if ((int)posObj.x + occupancy.x >= sqrSize ||
